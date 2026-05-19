@@ -39,6 +39,7 @@ export default function ChallengeDetail() {
     const [applied, setApplied] = useState(false)
 
     const loadChallenge = useCallback(async () => {
+        setLoading(true)
         try {
             const response = await fellowshipApi.getChallenge(id)
             setChallenge(response.data)
@@ -51,8 +52,16 @@ export default function ChallengeDetail() {
     }, [id, navigate])
 
     useEffect(() => {
+        // Reset state for new challenge
+        setChallenge(null)
+        setApplied(false)
+        setShowApplyForm(false)
+        setCoverLetter('')
+        setEstimatedDays('')
+        setPortfolioLinks('')
+        
         loadChallenge()
-    }, [loadChallenge])
+    }, [id, loadChallenge])
 
     const handleApply = async () => {
         if (!coverLetter || coverLetter.length < 100) {

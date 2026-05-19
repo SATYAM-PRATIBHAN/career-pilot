@@ -366,11 +366,20 @@ export default function Enhance() {
   const [hasAnalyzed, setHasAnalyzed] = useState(false)
 
   useEffect(() => {
+    // Reset state for new resumeId to avoid stale data
+    setLoading(true)
+    setResume(null)
+    setHasAnalyzed(false)
+    setAtsAnalysis(null)
+    setComprehensiveAnalysis(null)
+    setJobRole('')
+    
     fetchResume()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resumeId])
 
   const fetchResume = async () => {
+    setLoading(true)
     try {
       const response = await resumeApi.getById(resumeId)
       setResume(response.data)

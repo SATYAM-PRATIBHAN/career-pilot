@@ -9,6 +9,10 @@ import CustomSection, { sectionsToMarkdown } from '../components/CustomSection'
 
 export default function ResumeView() {
   const { resumeId } = useParams()
+  return <ResumeViewContent key={resumeId} resumeId={resumeId} />
+}
+
+function ResumeViewContent({ resumeId }) {
   const navigate = useNavigate()
 
   const [resume, setResume] = useState(null)
@@ -41,6 +45,7 @@ export default function ResumeView() {
   }, [resumeId])
 
   const fetchResume = async () => {
+    setLoading(true)
     try {
       const response = await resumeApi.getById(resumeId)
       setResume(response.data)
@@ -173,14 +178,21 @@ export default function ResumeView() {
             <h2 className="text-lg font-medium text-foreground">
               {activeTab === 'enhanced' ? 'AI-Enhanced Resume' : 'Original Resume'}
             </h2>
-            <div className="flex gap-2 flex-wrap">
-              <Button
-                variant="primary"
-                onClick={handleDownloadPdf}
-                disabled={downloading}
-              >
-                {downloading ? 'Downloading...' : 'Download PDF'}
-              </Button>
+            <div className="flex gap-2 flex-wrap items-center">
+              <div className="flex flex-col gap-1 items-center">
+                <Button
+                  variant="primary"
+                  onClick={handleDownloadPdf}
+                  disabled={downloading}
+                >
+                  {downloading ? 'Downloading...' : 'Download PDF'}
+                </Button>
+                {customSections.length > 0 && (
+                  <span className="text-[10px] text-muted-foreground italic text-center max-w-[120px] leading-tight">
+                    *PDF excludes custom sections
+                  </span>
+                )}
+              </div>
               <Button
                 variant="secondary"
                 onClick={() =>
@@ -264,12 +276,12 @@ export default function ResumeView() {
                     ),
                   }}
                 >
-                  {resume.enhancedText}
+                  {(resume.enhancedText || '') + (customSections.length > 0 ? '\n\n' + sectionsToMarkdown(customSections) : '')}
                 </ReactMarkdown>
               </div>
             ) : (
               <pre className="whitespace-pre-wrap text-xs text-foreground/80 font-mono">
-                {resume?.originalText}
+                {(resume?.originalText || '') + (customSections.length > 0 ? '\n\n' + sectionsToMarkdown(customSections) : '')}
               </pre>
             )}
           </div>

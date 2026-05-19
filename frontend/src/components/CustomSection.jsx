@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from 'react'
-import { cn } from '@/lib/utils'
+import { cn, generateId } from '@/lib/utils'
 import Button from './Button'
 
 // ─── Icons (inline SVG to keep zero extra deps) ────────────────────────────
@@ -51,7 +51,7 @@ const SECTION_PRESETS = [
 // ─── Entry default factory ─────────────────────────────────────────────────
 
 const makeEntry = () => ({
-  id:          crypto.randomUUID(),
+  id:          generateId(),
   title:       '',
   subtitle:    '',
   date:        '',
@@ -410,21 +410,29 @@ function AddSectionPanel({ onAdd, onClose }) {
 
 // ─── Markdown export helper ────────────────────────────────────────────────
 
+function escapeMarkdown(text) {
+  if (!text) return ''
+  return text.replace(/([\\`*_{}[\]()#+-.!|])/g, '\\$1')
+}
+
 export function sectionsToMarkdown(sections) {
   if (!sections?.length) return ''
   return sections
     .map((s) => {
-      const header = `## ${s.name}\n`
+      const header = `## ${escapeMarkdown(s.name)}\n`
       const body = s.entries
         .map((e) => {
           const parts = []
           if (e.title) {
-            const titleLine = e.subtitle
-              ? `**${e.title}** — *${e.subtitle}*`
-              : `**${e.title}**`
-            parts.push(e.date ? `${titleLine} *(${e.date})*` : titleLine)
+            const title = escapeMarkdown(e.title)
+            const subtitle = escapeMarkdown(e.subtitle)
+            const date = escapeMarkdown(e.date)
+            const titleLine = subtitle
+              ? `**${title}** — *${subtitle}*`
+              : `**${title}**`
+            parts.push(date ? `${titleLine} *(${date})*` : titleLine)
           }
-          if (e.description) parts.push(e.description)
+          if (e.description) parts.push(escapeMarkdown(e.description))
           return parts.join('\n')
         })
         .filter(Boolean)
@@ -456,7 +464,7 @@ export default function CustomSection({ sections = [], onSectionsChange }) {
 
   const addSection = useCallback(
     (name) => {
-      const newSection = { id: crypto.randomUUID(), name, entries: [] }
+      const newSection = { id: generateId(), name, entries: [] }
       onSectionsChange([...sections, newSection])
     },
     [sections, onSectionsChange],

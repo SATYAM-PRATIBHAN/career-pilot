@@ -33,6 +33,11 @@ export default function FellowshipChat() {
     const [showReleaseConfirm, setShowReleaseConfirm] = useState(false)
 
     useEffect(() => {
+        // Reset state for new roomId to avoid stale data
+        setLoading(true)
+        setRoom(null)
+        setMessages([])
+        
         loadRoom()
     }, [roomId])
 
@@ -73,6 +78,7 @@ export default function FellowshipChat() {
     }
 
     const loadRoom = async () => {
+        setLoading(true)
         try {
             const [roomRes, messagesRes] = await Promise.all([
                 fellowshipApi.getChatRoom(roomId),
@@ -349,8 +355,10 @@ export default function FellowshipChat() {
                         {sending ? (
                             <Loader2 className="w-5 h-5 animate-spin" />
                         ) : (
-                            <Send className="w-5 h-5" />
-                            <span className="sr-only">Send Message</span>
+                            <>
+                                <Send className="w-5 h-5" />
+                                <span className="sr-only">Send Message</span>
+                            </>
                         )}
                     </button>
                 </div>
